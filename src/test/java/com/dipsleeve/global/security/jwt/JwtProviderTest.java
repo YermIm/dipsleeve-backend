@@ -4,7 +4,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.jsonwebtoken.JwtException;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.Keys;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.Date;
+import javax.crypto.SecretKey;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -75,6 +80,29 @@ class JwtProviderTest {
         assertThat(provider.validateToken("abc.def")).isFalse();
         assertThat(provider.validateToken("")).isFalse();
         assertThat(provider.validateToken(null)).isFalse();
+    }
+
+    @Test
+    @DisplayName("서명은 맞지만 사용자 id가 숫자가 아니거나 없는 토큰은 검증에 실패한다")
+    void rejectTokenWithInvalidSubject() {
+        JwtProvider provider = createProvider(SECRET, Duration.ofHours(1));
+        // createAccessToken은 숫자 id만 받으므로, 이상한 토큰은 같은 비밀 키로 직접 만든다
+        SecretKey key = Keys.hmacShaKeyFor(SECRET.getBytes(StandardCharsets.UTF_8));
+        Date expiration =
+                new Date(System.currentTimeMillis() + Duration.ofHours(1).toMillis());
+
+        String nonNumeric = Jwts.builder()
+                .subject("abc")
+                .expiration(expiration)
+                .signWith(key, Jwts.SIG.HS256)
+                .compact();
+        String missing = Jwts.builder()
+                .expiration(expiration)
+                .signWith(key, Jwts.SIG.HS256)
+                .compact();
+
+        assertThat(provider.validateToken(nonNumeric)).isFalse();
+        assertThat(provider.validateToken(missing)).isFalse();
     }
 
     @Test
