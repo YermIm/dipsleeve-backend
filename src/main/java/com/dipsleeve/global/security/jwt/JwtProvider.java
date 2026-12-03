@@ -42,10 +42,11 @@ public class JwtProvider {
         return accessTokenExpiration.toSeconds();
     }
 
-    // 토큰이 유효한지 확인한다: 서명이 맞고, 만료되지 않았고, 형식이 올바르면 true
+    // 토큰이 유효한지 확인한다: 서명이 맞고, 만료되지 않았고, 형식이 올바르고, 사용자 id(숫자)가 들어 있으면 true
     public boolean validateToken(String token) {
         try {
-            parseClaims(token);
+            // 서명 확인뿐 아니라 id를 숫자로 꺼낼 수 있는지까지 확인한다
+            getUserId(token);
             return true;
         } catch (JwtException | IllegalArgumentException e) {
             return false;
