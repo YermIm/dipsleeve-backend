@@ -6,6 +6,7 @@ import com.dipsleeve.domains.auth.application.dto.response.LoginResponse;
 import com.dipsleeve.domains.auth.application.dto.response.SignupResponse;
 import com.dipsleeve.domains.auth.application.service.AuthService;
 import com.dipsleeve.global.response.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -21,6 +22,9 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 // 이 클래스의 모든 경로 앞에 /auth가 붙는다
 @RequestMapping("/auth")
+// Swagger 문서에서 이 컨트롤러의 API는 토큰이 필요 없다고 표시한다
+// (SwaggerConfig가 모든 API에 인증을 적용하므로, SecurityConfig에서 permitAll인 /auth/**만 여기서 빼 준다)
+@SecurityRequirements
 @RequiredArgsConstructor
 public class AuthController {
 

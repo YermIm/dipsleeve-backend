@@ -11,6 +11,8 @@ import org.springframework.http.HttpStatus;
 @Getter
 @RequiredArgsConstructor
 public enum UserErrorCode implements BaseErrorCode {
+    // 404: 찾는 대상이 없음
+    USER_NOT_FOUND(HttpStatus.NOT_FOUND, "USER_404_1", "사용자를 찾을 수 없습니다."),
 
     // 409: 이미 존재하는 값과 충돌
     EMAIL_DUPLICATED(HttpStatus.CONFLICT, "USER_409_1", "이미 사용 중인 이메일입니다."),
